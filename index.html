@@ -825,24 +825,184 @@
     }
     .modal-actions { display: flex; gap: 12px; }
 
-    /* ─── RESPONSIVE ─── */
+    /* ─── HAMBURGER MENU ─── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .nav-mobile-menu {
+      display: none;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--ink-soft);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 16px 20px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-mobile-menu.open { display: flex; }
+    .nav-mobile-menu a {
+      color: rgba(255,255,255,0.75);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-mobile-menu .nav-cta {
+      margin-top: 8px;
+      width: 100%;
+      text-align: center;
+      padding: 13px;
+    }
+
+    /* ─── RESPONSIVE — 768px ─── */
     @media (max-width: 768px) {
-      .nav { padding: 0 20px; }
+      /* Nav */
+      .nav { padding: 0 20px; position: relative; }
       .nav-links { display: none; }
-      .hero { grid-template-columns: 1fr; padding: 40px 20px 0; min-height: auto; }
-      .hero-content { padding-bottom: 32px; }
-      .search-card { border-radius: 0; }
+      .nav-hamburger { display: flex; }
+
+      /* Hero */
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 40px 20px 0;
+        min-height: auto;
+        gap: 32px;
+      }
+      .hero-content { padding-bottom: 0; }
+      .hero-stats { gap: 20px; flex-wrap: wrap; }
+      .hero-stat-num { font-size: 1.35rem; }
+
+      /* Search card */
+      .search-card { border-radius: 12px; margin: 0 0 0 0; }
       .search-row { grid-template-columns: 1fr; }
+
+      /* Features & routes */
       .features-section, .routes-section { padding: 50px 20px; }
       .features-grid { grid-template-columns: 1fr; }
       .routes-grid { grid-template-columns: repeat(2, 1fr); }
-      .booking-nav { padding: 0 20px; }
-      .progress-bar-wrap { padding: 0 20px; }
-      .booking-body { padding: 24px 20px; }
-      .field-row { grid-template-columns: 1fr; }
-      .summary-grid { grid-template-columns: 1fr; }
-      .progress-steps { gap: 0; overflow-x: auto; }
+
+      /* Footer */
+      .footer { padding: 24px 20px; }
+
+      /* Booking nav */
+      .booking-nav {
+        padding: 0 16px;
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        gap: 8px;
+      }
+      .booking-user-name { font-size: 0.8rem; }
+      .logout-btn { padding: 6px 12px; font-size: 0.78rem; }
+
+      /* Progress bar */
+      .progress-bar-wrap { padding: 0 16px; overflow-x: hidden; }
+      .progress-steps {
+        gap: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .progress-steps::-webkit-scrollbar { display: none; }
       .ps-label { display: none; }
+      .progress-step { min-width: 40px; flex: none; }
+      .progress-step::after { left: 28px; width: calc(100% - 14px); }
+
+      /* Booking body */
+      .booking-body { padding: 24px 16px; }
+      .form-card { padding: 20px 16px; }
+
+      /* Fields */
+      .field-row { grid-template-columns: 1fr; gap: 12px; }
+      .summary-grid { grid-template-columns: 1fr; }
+
+      /* Chips */
+      .chip { padding: 10px 14px; font-size: 0.875rem; }
+
+      /* Seat grid */
+      .seats-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        max-width: 100%;
+      }
+      .seat { font-size: 0.72rem; }
+
+      /* Fare card */
+      .fare-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 20px;
+      }
+      .fare-amount { font-size: 1.8rem; }
+
+      /* Summary passenger row */
+      .summary-passenger-row {
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      /* Step actions */
+      .step-actions { flex-direction: column-reverse; }
+      .btn-secondary { text-align: center; }
+
+      /* Modal */
+      .modal-box { padding: 32px 24px; }
+      .modal-actions { flex-direction: column; }
+    }
+
+    /* ─── RESPONSIVE — 480px (small phones) ─── */
+    @media (max-width: 480px) {
+      .hero-title { letter-spacing: -1px; }
+      .hero-stats { gap: 16px; }
+      .hero-stat-num { font-size: 1.2rem; }
+
+      .routes-grid { grid-template-columns: 1fr; }
+
+      .section-title { font-size: 1.6rem; }
+
+      .auth-card { padding: 24px 20px; }
+
+      .step-title { font-size: 1.25rem; }
+
+      .bus-wrap { padding: 16px 12px; }
+      .seats-grid { gap: 5px; }
+
+      .booking-nav { padding: 0 12px; }
+      .booking-body { padding: 20px 12px; }
+      .form-card { padding: 16px 14px; }
+
+      .seat-legend { gap: 12px; font-size: 0.72rem; }
+
+      .modal-box { padding: 28px 16px; }
+      .fare-amount { font-size: 1.6rem; }
+    }
+
+    /* ─── RESPONSIVE — 360px (very small phones) ─── */
+    @media (max-width: 360px) {
+      .nav-logo .logo-text { font-size: 1rem; }
+      .hero { padding: 28px 14px 0; }
+      .search-card { padding: 20px 14px; }
+      .seats-grid { gap: 4px; }
+      .seat { font-size: 0.65rem; border-radius: 6px; }
+      .chip { padding: 8px 12px; font-size: 0.8rem; }
     }
   </style>
 </head>
@@ -861,7 +1021,16 @@
       <a href="#">Help</a>
       <button class="nav-cta" onclick="showAuth()">Book Now</button>
     </div>
+    <button class="nav-hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
+  <div class="nav-mobile-menu" id="mobileMenu">
+    <a href="#">Routes</a>
+    <a href="#">Track Trip</a>
+    <a href="#">Help</a>
+    <button class="nav-cta" onclick="showAuth()">Book Now</button>
+  </div>
 
   <section class="hero">
     <div class="hero-content">
@@ -1238,12 +1407,20 @@
 
   // ─── SCREEN ROUTING ───
   function showLanding() { setScreen('landingScreen'); }
-  function showAuth() { setScreen('authScreen'); }
+  function showAuth() { closeMobileMenu(); setScreen('authScreen'); }
   function showBooking() { setScreen('bookingScreen'); }
   function setScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     window.scrollTo(0,0);
+  }
+
+  function toggleMobileMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+  function closeMobileMenu() {
+    const m = document.getElementById('mobileMenu');
+    if (m) m.classList.remove('open');
   }
 
   function startBookingFromSearch() {
