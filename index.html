@@ -294,6 +294,107 @@
     .route-price { font-size: 1rem; font-weight: 700; color: var(--ink); margin-top: 10px; }
     .route-price span { font-size: 0.75rem; font-weight: 400; color: var(--slate); }
 
+    /* ─── ROUTES DROPDOWN PANEL ─── */
+    .routes-dropdown {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      z-index: 99;
+      background: var(--ink-soft);
+      border-bottom: 2px solid rgba(170,223,0,0.2);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .routes-dropdown.open {
+      max-height: 520px;
+      opacity: 1;
+    }
+    .routes-dropdown-inner {
+      padding: 32px 48px 36px;
+    }
+    .routes-dropdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .routes-dropdown-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--lime);
+    }
+    .routes-dropdown-close {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.4);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: color 0.2s;
+    }
+    .routes-dropdown-close:hover { color: var(--white); }
+    .routes-dropdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .routes-dropdown-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .routes-dropdown-card:hover {
+      background: rgba(170,223,0,0.08);
+      border-color: rgba(170,223,0,0.35);
+      transform: translateY(-2px);
+    }
+    .rdc-cities {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--white);
+      margin-bottom: 5px;
+    }
+    .rdc-arrow { color: var(--lime); margin: 0 5px; }
+    .rdc-info {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .rdc-price {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--lime);
+    }
+    .rdc-price span { font-size: 0.7rem; font-weight: 400; color: rgba(255,255,255,0.35); }
+    .routes-dropdown-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      top: 64px;
+      z-index: 98;
+      background: rgba(0,0,0,0.35);
+    }
+    .routes-dropdown-overlay.open { display: block; }
+    @media (max-width: 768px) {
+      .routes-dropdown-inner { padding: 20px 16px 24px; }
+      .routes-dropdown-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    }
+    @media (max-width: 480px) {
+      .routes-dropdown-grid { grid-template-columns: 1fr; }
+    }
+
     /* ─── FOOTER ─── */
     .footer {
       background: var(--ink);
@@ -1016,10 +1117,10 @@
       <span class="logo-text">SwiftYatra</span>
     </div>
     <div class="nav-links">
-      <a href="#">Routes</a>
+      <a href="#" onclick="toggleRoutesDropdown(event)">Routes</a>
       <a href="#">Track Trip</a>
       <a href="#">Help</a>
-      <button class="nav-cta" onclick="showAuth()">Book Now</button>
+      <button class="nav-cta" onclick="showAuth()">Login/Register</button>
     </div>
     <button class="nav-hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Open menu">
       <span></span><span></span><span></span>
@@ -1029,7 +1130,21 @@
     <a href="#">Routes</a>
     <a href="#">Track Trip</a>
     <a href="#">Help</a>
-    <button class="nav-cta" onclick="showAuth()">Book Now</button>
+    <button class="nav-cta" onclick="showAuth()">Login/Register</button>
+  </div>
+
+  <!-- Routes Dropdown Panel -->
+  <div class="routes-dropdown-overlay" id="routesOverlay" onclick="closeRoutesDropdown()"></div>
+  <div class="routes-dropdown" id="routesDropdown">
+    <div class="routes-dropdown-inner">
+      <div class="routes-dropdown-header">
+        <div class="routes-dropdown-title">🗺️ &nbsp;All Available Routes</div>
+        <button class="routes-dropdown-close" onclick="closeRoutesDropdown()">✕</button>
+      </div>
+      <div class="routes-dropdown-grid" id="routesDropdownGrid">
+        <!-- Filled by JS -->
+      </div>
+    </div>
   </div>
 
   <section class="hero">
@@ -1157,7 +1272,7 @@
     <div class="auth-card">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
-        <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Register</button>
       </div>
 
       <!-- LOGIN -->
@@ -1404,6 +1519,71 @@
     const d = document.getElementById('quickDate');
     if (d) d.min = new Date().toISOString().split('T')[0];
   });
+
+  // ─── ROUTES DROPDOWN ───
+  const ALL_ROUTES = [
+    { from:'Mumbai', to:'Pune',       duration:'3.5 hrs',  buses:'Daily 18 buses',   price:800  },
+    { from:'Pune',   to:'Mumbai',     duration:'3.5 hrs',  buses:'Daily 18 buses',   price:800  },
+    { from:'Pune',   to:'Nashik',     duration:'4 hrs',    buses:'Daily 12 buses',   price:800  },
+    { from:'Nashik', to:'Pune',       duration:'4 hrs',    buses:'Daily 12 buses',   price:800  },
+    { from:'Mumbai', to:'Nagpur',     duration:'13 hrs',   buses:'Nightly sleeper',  price:1200 },
+    { from:'Nagpur', to:'Mumbai',     duration:'13 hrs',   buses:'Nightly sleeper',  price:1200 },
+    { from:'Pune',   to:'Kolhapur',   duration:'5 hrs',    buses:'Daily 8 buses',    price:900  },
+    { from:'Kolhapur','to':'Pune',    duration:'5 hrs',    buses:'Daily 8 buses',    price:900  },
+    { from:'Mumbai', to:'Nashik',     duration:'3 hrs',    buses:'Daily 15 buses',   price:750  },
+    { from:'Nashik', to:'Mumbai',     duration:'3 hrs',    buses:'Daily 15 buses',   price:750  },
+    { from:'Pune',   to:'Nagpur',     duration:'10 hrs',   buses:'Nightly sleeper',  price:1100 },
+    { from:'Nagpur', to:'Pune',       duration:'10 hrs',   buses:'Nightly sleeper',  price:1100 },
+    { from:'Mumbai', to:'Aurangabad', duration:'6 hrs',    buses:'Daily 10 buses',   price:950  },
+    { from:'Aurangabad','to':'Mumbai',duration:'6 hrs',    buses:'Daily 10 buses',   price:950  },
+    { from:'Pune',   to:'Solapur',    duration:'3 hrs',    buses:'Daily 9 buses',    price:800  },
+    { from:'Solapur','to':'Pune',     duration:'3 hrs',    buses:'Daily 9 buses',    price:800  },
+    { from:'Mumbai', to:'Kolhapur',   duration:'7 hrs',    buses:'Daily 6 buses',    price:1000 },
+    { from:'Kolhapur','to':'Mumbai',  duration:'7 hrs',    buses:'Daily 6 buses',    price:1000 },
+    { from:'Nashik', to:'Nagpur',     duration:'9 hrs',    buses:'Nightly sleeper',  price:1050 },
+    { from:'Nagpur', to:'Nashik',     duration:'9 hrs',    buses:'Nightly sleeper',  price:1050 },
+    { from:'Pune',   to:'Satara',     duration:'2.5 hrs',  buses:'Daily 14 buses',   price:750  },
+    { from:'Satara', to:'Pune',       duration:'2.5 hrs',  buses:'Daily 14 buses',   price:750  },
+    { from:'Mumbai', to:'Satara',     duration:'4 hrs',    buses:'Daily 8 buses',    price:850  },
+    { from:'Satara', to:'Mumbai',     duration:'4 hrs',    buses:'Daily 8 buses',    price:850  },
+  ];
+
+  function buildRoutesDropdown() {
+    const grid = document.getElementById('routesDropdownGrid');
+    if (grid.children.length > 0) return; // already built
+    grid.innerHTML = ALL_ROUTES.map(r => `
+      <div class="routes-dropdown-card" onclick="handleRouteClick()">
+        <div class="rdc-cities">${r.from}<span class="rdc-arrow">→</span>${r.to}</div>
+        <div class="rdc-info"><span>⏱ ${r.duration}</span><span>🚌 ${r.buses}</span></div>
+        <div class="rdc-price">₹${r.price.toLocaleString('en-IN')} <span>onwards</span></div>
+      </div>
+    `).join('');
+  }
+
+  function toggleRoutesDropdown(e) {
+    e.preventDefault();
+    const panel = document.getElementById('routesDropdown');
+    const overlay = document.getElementById('routesOverlay');
+    if (panel.classList.contains('open')) {
+      closeRoutesDropdown();
+    } else {
+      buildRoutesDropdown();
+      panel.classList.add('open');
+      overlay.classList.add('open');
+      // Smooth scroll so user sees the dropdown
+      setTimeout(() => { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
+    }
+  }
+
+  function closeRoutesDropdown() {
+    document.getElementById('routesDropdown').classList.remove('open');
+    document.getElementById('routesOverlay').classList.remove('open');
+  }
+
+  function handleRouteClick() {
+    closeRoutesDropdown();
+    showAuth();
+  }
 
   // ─── SCREEN ROUTING ───
   function showLanding() { setScreen('landingScreen'); }
